@@ -5,7 +5,7 @@ val appName = "api-platform-api-catalogue-publish"
 Global / bloopAggregateSourceDependencies := true
 Global / bloopExportJarClassifiers := Some(Set("sources"))
 
-ThisBuild / scalaVersion := "2.13.18"
+ThisBuild / scalaVersion := "3.7.4"
 ThisBuild / majorVersion := 0
 
 ThisBuild / libraryDependencySchemes += "org.scala-lang.modules" %% "scala-xml" % VersionScheme.Always
@@ -24,7 +24,9 @@ lazy val microservice = Project(appName, file("."))
   .settings(ScoverageSettings())
   .settings(
     routesImport ++= Seq(
-      "uk.gov.hmrc.apicataloguepublish.controllers.binders._"
+      "uk.gov.hmrc.apicataloguepublish.controllers.binders.*",
+       "uk.gov.hmrc.modules.common.controllers.binders.RouteModels.*",
+       "uk.gov.hmrc.modules.common.controllers.binders.RouteModels.Conversions.given"
     )
   )
 

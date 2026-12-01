@@ -28,27 +28,27 @@ import play.api.http.HttpEntity
 import play.api.http.Status.{NOT_FOUND, OK}
 import play.api.libs.json.OFormat
 import play.api.libs.ws.{WSClient, WSResponse}
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, InternalServerException, NotFoundException, StringContextOps}
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.{ApiAccessType, ApiDefinition, ApiStatus, Locator, ServiceName}
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.{ApiVersionNbr, Environment}
 import uk.gov.hmrc.apicataloguepublish.apidefinition.utils.ApiDefinitionUtils
-import uk.gov.hmrc.apicataloguepublish.apiplatformmicroservice.connector.ApmConnector._
+import uk.gov.hmrc.apicataloguepublish.apiplatformmicroservice.connector.ApmConnector.*
 
 @Singleton
 class ApmConnector @Inject() (
     val http: HttpClientV2,
     val ws: WSClient,
     val config: Config
-  )(implicit val ec: ExecutionContext,
-    mat: Materializer
+  )(using ExecutionContext,
+    Materializer
   ) extends Logging
     with ApiDefinitionUtils {
 
-  def fetchApiForServiceName(serviceName: ServiceName)(implicit hc: HeaderCarrier): Future[Either[ApmConnector.FailedResult, ApmConnector.Result]] = {
-    implicit val locatorFormatter: OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
+  def fetchApiForServiceName(serviceName: ServiceName)(using HeaderCarrier): Future[Either[ApmConnector.FailedResult, ApmConnector.Result]] = {
+    given OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
     http.get(url"${config.baseUrl}/api-definitions/service-name/$serviceName")
       .execute[Option[Locator[ApiDefinition]]]
       .map {
@@ -67,15 +67,15 @@ class ApmConnector @Inject() (
 
   private def definitionToResult(locator: Locator[ApiDefinition]): ApmConnector.Result = {
     val (environment, definition: ApiDefinition) = locator match {
-      case Locator.Sandbox(sandbox)       => (Environment.SANDBOX, sandbox)
-      case Locator.Production(production) => (Environment.PRODUCTION, production)
-      case Locator.Both(_, production)    => (Environment.PRODUCTION, production)
+      case Locator.Sandbox(sandbox)       => (Environment.Sandbox, sandbox)
+      case Locator.Production(production) => (Environment.Production, production)
+      case Locator.Both(_, production)    => (Environment.Production, production)
     }
     ApmConnector.Result(environment, getAccessTypeOfLatestVersion(definition), definition.serviceName, getLatestVersion(definition), getStatusOfLatestVersion(definition))
   }
 
   def fetchApiDocumentationResource(environment: Environment, serviceName: ServiceName, version: ApiVersionNbr, resource: String): Future[Either[Throwable, String]] = {
-    val url = url"${config.baseUrl}/api-definitions/environment/$environment/$serviceName/$version/documentation/".toString() + resource
+    val url = url"${config.baseUrl}/api-definitions/environment/${environment.toString.toUpperCase}/$serviceName/$version/documentation/".toString() + resource
     ws.url(url).withMethod("GET").stream().flatMap {
       streamedResponse =>
         streamedResponse.status match {
@@ -96,9 +96,9 @@ class ApmConnector @Inject() (
       .getOrElse("application/octet-stream")
 
     (response.headers.get("Content-Length") match {
-      case Some(Seq(length)) =>
-        HttpEntity.Streamed(response.bodyAsSource, Some(length.toLong), Some(contentType))
-      case _                 =>
+      case Some(Seq[String](lengthAsString)) =>
+        HttpEntity.Streamed(response.bodyAsSource, Some(lengthAsString.toLong), Some(contentType))
+      case _                                 =>
         HttpEntity.Streamed(response.bodyAsSource, None, Some(contentType))
     }).consumeData
       .map(byteString => byteString.decodeString("UTF-8"))

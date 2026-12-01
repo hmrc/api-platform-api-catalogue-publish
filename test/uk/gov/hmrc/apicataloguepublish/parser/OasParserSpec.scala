@@ -56,8 +56,8 @@ class OasParserSpec extends HmrcSpec with OasStringUtils with BeforeAndAfterEach
       val result: Either[ApiCataloguePublishResult, String] = objInTest.handleEnhancingOasForCatalogue(convertedOasResult)
 
       result match {
-        case Right(_)                                => fail()
         case Left(e: OpenApiEnhancementFailedResult) => e.message shouldBe "handleEnhancingOasForCatalogue failed: Swagger Parse failure"
+        case _                                       => fail()
       }
     }
 

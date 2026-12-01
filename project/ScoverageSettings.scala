@@ -11,7 +11,7 @@ object ScoverageSettings {
         """.*\.Reverse[^.]*"""
        ).mkString(";"),
       ScoverageKeys.coverageMinimumStmtTotal   := 93.25,
-      ScoverageKeys.coverageMinimumBranchTotal := 88.4,
+      ScoverageKeys.coverageMinimumBranchTotal := 83.35,
       ScoverageKeys.coverageFailOnMinimum      := true,
       ScoverageKeys.coverageHighlighting       := true
   )

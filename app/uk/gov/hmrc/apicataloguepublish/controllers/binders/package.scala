@@ -16,22 +16,24 @@
 
 package uk.gov.hmrc.apicataloguepublish.controllers
 
-import play.api.mvc.PathBindable
+// import play.api.mvc.PathBindable
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ServiceName
+// import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ServiceName
 
 package object binders {
 
-  implicit def serviceNamePathBinder(implicit textBinder: PathBindable[String]): PathBindable[ServiceName] = new PathBindable[ServiceName] {
+  // TODO - restore this once play supports opaque types
 
-    override def bind(key: String, value: String): Either[String, ServiceName] = {
-      textBinder.bind(key, value).map(ServiceName(_))
-    }
+  // implicit def serviceNamePathBinder(implicit textBinder: PathBindable[String]): PathBindable[ServiceName] = new PathBindable[ServiceName] {
 
-    // $COVERAGE-OFF$
-    override def unbind(key: String, serviceName: ServiceName): String = {
-      serviceName.value
-    }
-    // $COVERAGE-ON$
-  }
+  //   override def bind(key: String, value: String): Either[String, ServiceName] = {
+  //     textBinder.bind(key, value).map(ServiceName(_))
+  //   }
+
+  //   // $COVERAGE-OFF$
+  //   override def unbind(key: String, serviceName: ServiceName): String = {
+  //     serviceName
+  //   }
+  //   // $COVERAGE-ON$
+  // }
 }

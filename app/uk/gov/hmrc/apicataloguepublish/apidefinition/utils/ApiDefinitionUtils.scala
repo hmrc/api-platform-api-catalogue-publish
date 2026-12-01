@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apicataloguepublish.apidefinition.utils
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models._
+import uk.gov.hmrc.apiplatform.modules.apis.domain.models.*
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.ApiVersionNbr
 
 trait ApiDefinitionUtils {
@@ -33,11 +33,11 @@ trait ApiDefinitionUtils {
 
   def getAccessTypeOfLatestVersion(apiDefinition: ApiDefinition): ApiAccessType = {
     sortedVersionsHighestFirst(apiDefinition)
-      .headOption.map(apiVersionDefinition => apiVersionDefinition.access).getOrElse(ApiAccessType.PUBLIC)
+      .headOption.map(apiVersionDefinition => apiVersionDefinition.access).getOrElse(ApiAccessType.Public)
   }
 
   def getStatusOfLatestVersion(apiDefinition: ApiDefinition): ApiStatus = {
     sortedVersionsHighestFirst(apiDefinition)
-      .headOption.map(apiVersionDefinition => apiVersionDefinition.status).getOrElse(ApiStatus.DEPRECATED)
+      .headOption.map(apiVersionDefinition => apiVersionDefinition.status).getOrElse(ApiStatus.Deprecated)
   }
 }

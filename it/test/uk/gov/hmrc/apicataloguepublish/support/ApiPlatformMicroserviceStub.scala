@@ -18,7 +18,7 @@ package uk.gov.hmrc.apicataloguepublish.support
 
 import scala.io.Source
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ServiceName

@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apicataloguepublish.support
 
-import scala.jdk.CollectionConverters._
+import scala.jdk.CollectionConverters.*
 
 import org.scalatest.Suite
 

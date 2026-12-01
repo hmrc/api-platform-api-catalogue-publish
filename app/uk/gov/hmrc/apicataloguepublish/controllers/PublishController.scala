@@ -20,17 +20,17 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 import play.api.Logging
-import play.api.libs.json.Json
+import play.api.libs.json.{Json, OFormat}
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ServiceName
-import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, PublishResponse}
+import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.PublishResponse
 import uk.gov.hmrc.apicataloguepublish.service.{ApiCataloguePublishResult, ApiDefinitionNotFoundResult, PublishFailedResult, PublishService}
 
 @Singleton()
-class PublishController @Inject() (publishService: PublishService, cc: ControllerComponents)(implicit val ec: ExecutionContext) extends BackendController(cc)
-    with ApiCatalogueAdminJsonFormatters with Logging {
+class PublishController @Inject() (publishService: PublishService, cc: ControllerComponents)(using ExecutionContext) extends BackendController(cc)
+    with Logging {
 
   def publish(serviceName: ServiceName): Action[AnyContent] = Action.async { implicit request =>
     publishService.publishByServiceName(serviceName).map {
@@ -46,11 +46,11 @@ class PublishController @Inject() (publishService: PublishService, cc: Controlle
   }
 
   def publishAll(): Action[AnyContent] = Action.async { implicit request =>
-    implicit val formatPublishAllResponse = Json.format[PublishAllResponse]
-    val startTime                         = System.currentTimeMillis()
+    given OFormat[PublishAllResponse] = Json.format[PublishAllResponse]
+    val startTime                     = System.currentTimeMillis()
     logger.info("publishAll endpoint called")
     publishService.publishAll().map {
-      results: List[Either[ApiCataloguePublishResult, PublishResponse]] =>
+      (results: List[Either[ApiCataloguePublishResult, PublishResponse]]) =>
         val countSuccess = results.count(_.isRight)
         val countFailed  = results.count(_.isLeft)
         results.foreach {
@@ -60,7 +60,7 @@ class PublishController @Inject() (publishService: PublishService, cc: Controlle
 
         logger.info(s"publishAll about to return result -  success: $countSuccess, failed: $countFailed.took ${System.currentTimeMillis() - startTime} milliseconds ")
     }
-    val publishAllResponse                = PublishAllResponse(message = "Publish all called and is working in the background, check application logs for progress")
+    val publishAllResponse            = PublishAllResponse(message = "Publish all called and is working in the background, check application logs for progress")
     Future.successful(Ok(Json.toJson(publishAllResponse)))
   }
 }
