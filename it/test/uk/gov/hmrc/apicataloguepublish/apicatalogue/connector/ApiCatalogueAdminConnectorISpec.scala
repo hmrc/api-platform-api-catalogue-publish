@@ -24,15 +24,14 @@ import play.api.test.Helpers.*
 import uk.gov.hmrc.http.HeaderCarrier
 
 import uk.gov.hmrc.apicataloguepublish.apicatalogue.connector.ApiCatalogueAdminConnector.ApiCatalogueGeneralFailureResult
-import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, IntegrationId, PublishResponse}
+import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{IntegrationId, PublishResponse}
 import uk.gov.hmrc.apicataloguepublish.support.{ApiCatalogueStub, MetricsTestSupport, ServerBaseISpec}
 
 class ApiCatalogueAdminConnectorISpec
     extends ServerBaseISpec
     with ApiCatalogueStub
     with BeforeAndAfterEach
-    with MetricsTestSupport
-    with ApiCatalogueAdminJsonFormatters {
+    with MetricsTestSupport {
 
   protected override def appBuilder: GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
@@ -52,7 +51,7 @@ class ApiCatalogueAdminConnectorISpec
     givenCleanMetricRegistry()
   }
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   trait Setup {
     val objInTest: ApiCatalogueAdminConnector = app.injector.instanceOf[ApiCatalogueAdminConnector]

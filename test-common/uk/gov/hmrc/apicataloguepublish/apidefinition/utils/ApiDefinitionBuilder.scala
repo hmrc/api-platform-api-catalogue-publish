@@ -40,7 +40,7 @@ trait ApiDefinitionBuilder {
     )
   }
 
-  implicit class ApiDefintionModifier(val inner: ApiDefinition) {
+  extension (inner: ApiDefinition) {
 
     def isTestSupport(): ApiDefinition = inner.copy(isTestSupport = true)
 
@@ -87,7 +87,7 @@ trait ApiDefinitionBuilder {
     )
   }
 
-  implicit class EndpointModifier(val inner: Endpoint) {
+  extension (inner: Endpoint) {
 
     def asPost: Endpoint = inner.copy(method = HttpMethod.Post)
 
@@ -111,7 +111,7 @@ trait ApiDefinitionBuilder {
     )
   }
 
-  implicit class ApiVersionModifier(val inner: ApiVersion) {
+  extension (inner: ApiVersion) {
 
     def asAlpha: ApiVersion =
       inner.copy(status = ApiStatus.Alpha)
@@ -143,19 +143,19 @@ trait ApiDefinitionBuilder {
     def withClosedAccess: ApiVersion = inner.copy(endpoints = inner.endpoints.head.asApplicationRestricted :: inner.endpoints.tail)
   }
 
-  implicit class ApiIdentifierSyntax(val context: String) {
+  extension (context: String) {
     def asIdentifier(version: ApiVersionNbr): ApiIdentifier = ApiIdentifier(ApiContext(context), version)
 
     def asIdentifier(): ApiIdentifier = asIdentifier(ApiVersionNbr("1.0"))
   }
 
-  implicit class ApiContextSyntax(val context: ApiContext) {
-    def asIdentifier(version: ApiVersionNbr): ApiIdentifier = ApiIdentifier(context, version)
+  // extension (context: ApiContext) {
+  //   def asIdentifier(version: ApiVersionNbr): ApiIdentifier = ApiIdentifier(context, version)
 
-    def asIdentifier(): ApiIdentifier = asIdentifier(ApiVersionNbr("1.0"))
-  }
+  //   def asIdentifier(): ApiIdentifier = asIdentifier(ApiVersionNbr("1.0"))
+  // }
 
-  implicit class ApiVersionSyntax(val version: String) {
+  extension (version: String) {
     def asVersion(): ApiVersionNbr = ApiVersionNbr(version)
   }
 

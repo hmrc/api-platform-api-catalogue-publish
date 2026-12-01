@@ -42,13 +42,13 @@ class ApmConnector @Inject() (
     val http: HttpClientV2,
     val ws: WSClient,
     val config: Config
-  )(implicit val ec: ExecutionContext,
-    mat: Materializer
+  )(using ExecutionContext,
+    Materializer
   ) extends Logging
     with ApiDefinitionUtils {
 
-  def fetchApiForServiceName(serviceName: ServiceName)(implicit hc: HeaderCarrier): Future[Either[ApmConnector.FailedResult, ApmConnector.Result]] = {
-    implicit val locatorFormatter: OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
+  def fetchApiForServiceName(serviceName: ServiceName)(using HeaderCarrier): Future[Either[ApmConnector.FailedResult, ApmConnector.Result]] = {
+    given OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
     http.get(url"${config.baseUrl}/api-definitions/service-name/$serviceName")
       .execute[Option[Locator[ApiDefinition]]]
       .map {

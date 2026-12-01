@@ -53,10 +53,10 @@ class ApmConnectorISpec
     givenCleanMetricRegistry()
   }
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   trait Setup {
-    implicit val locatorFormatter: OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
+    given OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
 
     val objInTest: ApmConnector = app.injector.instanceOf[ApmConnector]
 

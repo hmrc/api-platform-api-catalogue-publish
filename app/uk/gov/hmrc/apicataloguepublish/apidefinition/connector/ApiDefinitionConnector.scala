@@ -35,7 +35,7 @@ import uk.gov.hmrc.apicataloguepublish.apiplatformmicroservice.connector.ApmConn
 class ApiDefinitionConnector @Inject() (
     val http: HttpClientV2,
     val config: Config
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends Logging
     with ApiDefinitionUtils {
 
@@ -51,7 +51,7 @@ class ApiDefinitionConnector @Inject() (
     )
   }
 
-  def getAllServices()(implicit hc: HeaderCarrier): Future[Either[ApmConnector.GeneralFailedResult, List[ApmConnector.Result]]] = {
+  def getAllServices()(using HeaderCarrier): Future[Either[ApmConnector.GeneralFailedResult, List[ApmConnector.Result]]] = {
     http.get(url"$fetchAllUrl?type=all")
       .execute[Seq[ApiDefinition]]
       .map(definitions =>

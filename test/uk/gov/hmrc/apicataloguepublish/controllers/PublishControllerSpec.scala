@@ -31,12 +31,11 @@ import uk.gov.hmrc.http.HeaderCarrier
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ServiceName
 import uk.gov.hmrc.apiplatform.modules.common.utils.HmrcSpec
-import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, IntegrationId, PublishResponse}
+import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{IntegrationId, PublishResponse}
 import uk.gov.hmrc.apicataloguepublish.data.ApiDefinitionData
 import uk.gov.hmrc.apicataloguepublish.service.{ApiDefinitionNotFoundResult, PublishFailedResult, PublishService}
 
-class PublishControllerSpec extends HmrcSpec with BeforeAndAfterEach with Matchers with ApiDefinitionData
-    with ApiCatalogueAdminJsonFormatters {
+class PublishControllerSpec extends HmrcSpec with BeforeAndAfterEach with Matchers with ApiDefinitionData {
 
   private val fakeRequest        = FakeRequest("POST", "/")
   private val mockPublishService = mock[PublishService]

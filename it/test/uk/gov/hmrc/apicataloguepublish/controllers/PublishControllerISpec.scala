@@ -26,7 +26,7 @@ import play.api.libs.ws.{WSClient, WSResponse}
 import play.api.test.Helpers.{BAD_REQUEST, INTERNAL_SERVER_ERROR, NOT_FOUND, OK}
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.{ApiDefinition, Locator, ServiceName}
-import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, IntegrationId, PublishResponse}
+import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{IntegrationId, PublishResponse}
 import uk.gov.hmrc.apicataloguepublish.apidefinition.utils.ApiDefinitionUtils
 import uk.gov.hmrc.apicataloguepublish.data.ApiDefinitionData
 import uk.gov.hmrc.apicataloguepublish.support.*
@@ -41,8 +41,7 @@ class PublishControllerISpec
     with ApiProducerTeamStub
     with ApiDefinitionData
     with ApiDefinitionUtils
-    with ApiCatalogueStub
-    with ApiCatalogueAdminJsonFormatters {
+    with ApiCatalogueStub {
 
   protected override def appBuilder: GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
@@ -104,7 +103,6 @@ class PublishControllerISpec
         val locator: Locator[ApiDefinition]     = Locator.Production(apiDefinition1withwiremock)
         given OFormat[Locator[ApiDefinition]]   = Locator.buildLocatorFormatter[ApiDefinition](using ApiDefinition.given_OFormat_ApiDefinition)
         val apiDefinitionAsString               = Json.toJson[Locator[ApiDefinition]](locator).toString
-        println(s"xxxxx $apiDefinitionAsString")
         val publishResponse: PublishResponse    = PublishResponse(Some(IntegrationId.random), "somePublisherRef")
         val publishResponseAsJsonString: String = Json.toJson(publishResponse).toString
 

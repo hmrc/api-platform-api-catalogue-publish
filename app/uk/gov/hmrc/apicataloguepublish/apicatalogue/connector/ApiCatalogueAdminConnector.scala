@@ -28,11 +28,11 @@ import play.api.libs.ws.WSClient
 import play.api.mvc.MultipartFormData
 
 import uk.gov.hmrc.apicataloguepublish.apicatalogue.connector.ApiCatalogueAdminConnector.*
-import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, PublishResponse}
+import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.PublishResponse
 
 @Singleton
-class ApiCatalogueAdminConnector @Inject() (val ws: WSClient, val config: Config)(implicit val ec: ExecutionContext)
-    extends Logging with ApiCatalogueAdminJsonFormatters {
+class ApiCatalogueAdminConnector @Inject() (val ws: WSClient, val config: Config)(using ExecutionContext)
+    extends Logging {
 
   def publishApi(body: String): Future[Either[ApiCatalogueFailedResult, PublishResponse]] = {
     val startTime = System.currentTimeMillis()

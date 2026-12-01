@@ -37,8 +37,11 @@ abstract class BaseISpec
     givenCleanMetricRegistry()
   }
 
-  protected implicit def materializer: Materializer = app.materializer
+  given Materializer = app.materializer
 
-  implicit def hc(implicit request: FakeRequest[?]): HeaderCarrier =
-    HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+  given Conversion[FakeRequest[?], HeaderCarrier] with {
+
+    def apply(request: FakeRequest[?]): HeaderCarrier =
+      HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+  }
 }

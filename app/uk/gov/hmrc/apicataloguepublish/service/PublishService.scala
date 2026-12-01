@@ -54,12 +54,12 @@ class PublishService @Inject() (
     catalogueConnector: ApiCatalogueAdminConnector,
     apmConnector: ApmConnector,
     config: PublishService.Config
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends Logging {
 
   val BATCH_AMOUNT = 5
 
-  def publishByServiceName(serviceName: ServiceName)(implicit hc: HeaderCarrier): Future[Either[ApiCataloguePublishResult, PublishResponse]] = {
+  def publishByServiceName(serviceName: ServiceName)(using HeaderCarrier): Future[Either[ApiCataloguePublishResult, PublishResponse]] = {
     if (config.integrationCataloguePublishingEnabled) {
       (for {
         apmResult <- EitherT(apmConnector.fetchApiForServiceName(serviceName).map(mapApmResult(_, serviceName)))
@@ -110,7 +110,7 @@ class PublishService @Inject() (
 
   }
 
-  def publishAll()(implicit hc: HeaderCarrier): Future[List[Either[ApiCataloguePublishResult, PublishResponse]]] = {
+  def publishAll()(using HeaderCarrier): Future[List[Either[ApiCataloguePublishResult, PublishResponse]]] = {
     if (config.integrationCataloguePublishingEnabled) {
       apiDefinitionConnector.getAllServices()
         .flatMap {
@@ -128,7 +128,7 @@ class PublishService @Inject() (
   def batchFutures(
       input: Seq[ApmConnector.Result],
       results: List[Either[ApiCataloguePublishResult, PublishResponse]]
-    )(implicit ec: ExecutionContext
+    )(using ExecutionContext
     ): Future[List[Either[ApiCataloguePublishResult, PublishResponse]]] = {
     val startTime = System.currentTimeMillis()
     input.splitAt(BATCH_AMOUNT) match {

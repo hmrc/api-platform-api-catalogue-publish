@@ -55,7 +55,7 @@ class ApiDefinitionConnectorISpec
     givenCleanMetricRegistry()
   }
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   trait Setup {
     val definitionResult1: ApmConnector.Result = buildResult(apiDefinition1)

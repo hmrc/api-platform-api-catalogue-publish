@@ -58,7 +58,7 @@ class PublishServiceSpec
     val mockCatalogueConnector = mock[ApiCatalogueAdminConnector]
     val mockApmConnector       = mock[ApmConnector]
 
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
   }
 
   trait SetupWithoutPublishing extends Setup {
