@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apicataloguepublish.support
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
 
 trait ApiCatalogueStub {

@@ -20,7 +20,7 @@ import org.scalatest.BeforeAndAfterEach
 
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.Json
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.http.HeaderCarrier
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ApiDefinition
@@ -66,7 +66,7 @@ class ApiDefinitionConnectorISpec
 
   def buildResult(definition: ApiDefinition) = {
     ApmConnector.Result(
-      Environment.PRODUCTION,
+      Environment.Production,
       getAccessTypeOfLatestVersion(definition),
       definition.serviceName,
       getLatestVersion(definition),
@@ -91,7 +91,7 @@ class ApiDefinitionConnectorISpec
       primeGetAll(OK, "[]")
       await(objInTest.getAllServices()) match {
         case Right(x: List[ApmConnector.Result]) => x shouldBe List.empty
-        case x                                   => fail()
+        case _                                   => fail()
       }
     }
 

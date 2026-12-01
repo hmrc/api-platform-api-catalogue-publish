@@ -1,4 +1,4 @@
-import sbt._
+import sbt.*
 
 
 object AppDependencies {
@@ -20,6 +20,7 @@ object AppDependencies {
 
   val test = Seq(
     "uk.gov.hmrc"                 %% "bootstrap-test-play-30"                % bootstrapVersion,
+    "uk.gov.hmrc"                 %% "api-platform-api-domain-fixtures"      % apiDomainVersion,
     "uk.gov.hmrc"                 %% "api-platform-common-domain-fixtures"   % commonDomainVersion
   ).map(_ % "test")
 }

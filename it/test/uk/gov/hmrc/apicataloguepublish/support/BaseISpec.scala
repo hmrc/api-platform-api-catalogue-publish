@@ -39,6 +39,6 @@ abstract class BaseISpec
 
   protected implicit def materializer: Materializer = app.materializer
 
-  implicit def hc(implicit request: FakeRequest[_]): HeaderCarrier =
+  implicit def hc(implicit request: FakeRequest[?]): HeaderCarrier =
     HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 }

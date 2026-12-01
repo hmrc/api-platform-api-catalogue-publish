@@ -16,18 +16,28 @@
 
 package uk.gov.hmrc.apicataloguepublish.apidefinition.utils
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models._
-import uk.gov.hmrc.apiplatform.modules.common.domain.models._
+import uk.gov.hmrc.apiplatform.modules.apis.domain.models.*
+import uk.gov.hmrc.apiplatform.modules.common.domain.models.*
 
 trait ApiDefinitionBuilder {
 
-  def apiDefinition(name: String): ApiDefinition = apiDefinition(name, apiVersion(ApiVersionNbr("1.0"), ApiStatus.STABLE))
+  def apiDefinition(name: String): ApiDefinition = apiDefinition(name, apiVersion(ApiVersionNbr("1.0"), ApiStatus.Stable))
 
   def apiDefinition(
       name: String,
       versions: ApiVersion*
     ): ApiDefinition = {
-    ApiDefinition(ServiceName(name), serviceBaseUrl = "service base url", name, name, ApiContext(name), ApiVersions.fromList(versions.toList), false, None, List.empty)
+    ApiDefinition(
+      ServiceName(name),
+      serviceBaseUrl = ApiDefinition.ServiceBaseUrl("service base url"),
+      ApiDefinition.Name(name),
+      ApiDefinition.Description(name),
+      ApiContext(name),
+      ApiVersions.fromList(versions.toList),
+      false,
+      None,
+      List.empty
+    )
   }
 
   implicit class ApiDefintionModifier(val inner: ApiDefinition) {
@@ -38,7 +48,7 @@ trait ApiDefinitionBuilder {
 
     def asInternal: ApiDefinition = inner.copy(versions = inner.versions.map { case (k, v) => k -> v.asInternal })
 
-    def withName(name: String): ApiDefinition = inner.copy(name = name)
+    def withName(name: String): ApiDefinition = inner.copy(name = ApiDefinition.Name(name))
 
     def withVersions(versions: ApiVersion*): ApiDefinition = inner.copy(versions = ApiVersions.fromList(versions.toList))
 
@@ -66,47 +76,66 @@ trait ApiDefinitionBuilder {
   }
 
   def endpoint(endpointName: String = "Hello World", url: String = "/world"): Endpoint = {
-    Endpoint(url, endpointName, HttpMethod.GET, AuthType.NONE, ResourceThrottlingTier.UNLIMITED, None, List.empty[QueryParameter])
+    Endpoint(
+      Endpoint.UriPattern(url),
+      Endpoint.Name(endpointName),
+      HttpMethod.Get,
+      AuthType.None,
+      ResourceThrottlingTier.Unlimited,
+      None,
+      List.empty[QueryParameter]
+    )
   }
 
   implicit class EndpointModifier(val inner: Endpoint) {
 
-    def asPost: Endpoint = inner.copy(method = HttpMethod.POST)
+    def asPost: Endpoint = inner.copy(method = HttpMethod.Post)
 
-    def asUserRestricted: Endpoint = inner.copy(authType = AuthType.USER)
+    def asUserRestricted: Endpoint = inner.copy(authType = AuthType.User)
 
-    def asApplicationRestricted: Endpoint = inner.copy(authType = AuthType.APPLICATION)
+    def asApplicationRestricted: Endpoint = inner.copy(authType = AuthType.Application)
   }
 
-  def apiVersion(version: ApiVersionNbr = ApiVersionNbr("1.0"), status: ApiStatus = ApiStatus.STABLE, access: ApiAccessType = ApiAccessType.PUBLIC): ApiVersion = {
-    ApiVersion(version, status, access, List(endpoint("Today's Date", "/today"), endpoint("Yesterday's Date", "/yesterday")))
+  def apiVersion(version: ApiVersionNbr = ApiVersionNbr("1.0"), status: ApiStatus = ApiStatus.Stable, access: ApiAccessType = ApiAccessType.Public): ApiVersion = {
+    ApiVersion(
+      version,
+      status,
+      access,
+      List(
+        endpoint("Today's Date", "/today"),
+        endpoint("Yesterday's Date", "/yesterday")
+      ),
+      true,
+      None,
+      ApiVersionSource.OAS
+    )
   }
 
   implicit class ApiVersionModifier(val inner: ApiVersion) {
 
     def asAlpha: ApiVersion =
-      inner.copy(status = ApiStatus.ALPHA)
+      inner.copy(status = ApiStatus.Alpha)
 
     def asBeta: ApiVersion =
-      inner.copy(status = ApiStatus.BETA)
+      inner.copy(status = ApiStatus.Beta)
 
     def asStable: ApiVersion =
-      inner.copy(status = ApiStatus.STABLE)
+      inner.copy(status = ApiStatus.Stable)
 
     def asDeprecated: ApiVersion =
-      inner.copy(status = ApiStatus.DEPRECATED)
+      inner.copy(status = ApiStatus.Deprecated)
 
     def asRetired: ApiVersion =
-      inner.copy(status = ApiStatus.RETIRED)
+      inner.copy(status = ApiStatus.Retired)
 
     def asPublic: ApiVersion =
-      inner.copy(access = ApiAccessType.PUBLIC)
+      inner.copy(access = ApiAccessType.Public)
 
     def asInternal: ApiVersion =
-      inner.copy(access = ApiAccessType.INTERNAL)
+      inner.copy(access = ApiAccessType.Internal)
 
     def asControlled: ApiVersion =
-      inner.copy(access = ApiAccessType.CONTROLLED)
+      inner.copy(access = ApiAccessType.Controlled)
 
     def withAccess(altAccess: ApiAccessType): ApiVersion =
       inner.copy(access = altAccess)

@@ -18,7 +18,7 @@ package uk.gov.hmrc.apicataloguepublish.service
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
-import scala.jdk.CollectionConverters._
+import scala.jdk.CollectionConverters.*
 
 import org.mockito.stubbing.ScalaOngoingStubbing
 import org.mockito.{ArgumentMatchersSugar, MockitoSugar}
@@ -77,10 +77,10 @@ class PublishServiceSpec
     val expectedEnhancedOasString = Files.readAllLines(Paths.get(expectedOasFilePath)).asScala.mkString
 
     val apiDefinitionResult =
-      ApmConnector.Result(Environment.PRODUCTION, getAccessTypeOfLatestVersion(apiDefinition1), serviceName, getLatestVersion(apiDefinition1), ApiStatus.STABLE)
+      ApmConnector.Result(Environment.Production, getAccessTypeOfLatestVersion(apiDefinition1), serviceName, getLatestVersion(apiDefinition1), ApiStatus.Stable)
 
     val apiDefinitionResult2                  =
-      ApmConnector.Result(Environment.PRODUCTION, getAccessTypeOfLatestVersion(apiDefinition2), apiDefinition2.serviceName, getLatestVersion(apiDefinition2), ApiStatus.STABLE)
+      ApmConnector.Result(Environment.Production, getAccessTypeOfLatestVersion(apiDefinition2), apiDefinition2.serviceName, getLatestVersion(apiDefinition2), ApiStatus.Stable)
     val expectedDescription                   = "A description."
     val convertedWebApiToOasResult: OasResult = OasResult(expectedEnhancedOasString, serviceName, expectedDescription)
     val yamlOasResult: OasResult              = OasResult(yamlResponseString, serviceName, expectedDescription)
@@ -88,20 +88,20 @@ class PublishServiceSpec
     val ramlError: PublishFailedResult        = PublishFailedResult(serviceName, "YAML not found & RAML is no longer supported")
 
     def primeApiDefinitionSuccess(): ScalaOngoingStubbing[Future[Either[ApmConnector.FailedResult, ApmConnector.Result]]] = {
-      when(mockApmConnector.fetchApiForServiceName(eqTo(serviceName))(*))
+      when(mockApmConnector.fetchApiForServiceName(eqTo(serviceName))(using *))
         .thenReturn(Future.successful(Right(apiDefinitionResult)))
     }
 
     def primeApiDefinitionSuccessWithRetiredApi(): ScalaOngoingStubbing[Future[Either[ApmConnector.FailedResult, ApmConnector.Result]]] = {
       val apiDefinitionResultRetired =
-        ApmConnector.Result(Environment.PRODUCTION, getAccessTypeOfLatestVersion(apiDefinition1), serviceName, getLatestVersion(apiDefinition1), ApiStatus.RETIRED)
+        ApmConnector.Result(Environment.Production, getAccessTypeOfLatestVersion(apiDefinition1), serviceName, getLatestVersion(apiDefinition1), ApiStatus.Retired)
 
-      when(mockApmConnector.fetchApiForServiceName(eqTo(serviceName))(*))
+      when(mockApmConnector.fetchApiForServiceName(eqTo(serviceName))(using *))
         .thenReturn(Future.successful(Right(apiDefinitionResultRetired)))
     }
 
     def primeApiDefinitionFailure(result: ApmConnector.FailedResult): ScalaOngoingStubbing[Future[Either[ApmConnector.FailedResult, ApmConnector.Result]]] = {
-      when(mockApmConnector.fetchApiForServiceName(eqTo(serviceName))(*))
+      when(mockApmConnector.fetchApiForServiceName(eqTo(serviceName))(using *))
         .thenReturn(Future.successful(Left(result)))
     }
 
@@ -239,11 +239,11 @@ class PublishServiceSpec
       when(mockConnector.getAllServices()).thenReturn(Future.successful(Left(ApmConnector.GeneralFailedResult("error"))))
       val results = await(objInTest.publishAll())
       results match {
-        case List(Right(_))                         => fail()
         case List(Left(error: PublishFailedResult)) => error shouldBe PublishFailedResult(ServiceName("All Services"), "something went wrong calling api definition")
+        case _                                      => fail()
       }
 
-      verify(mockConnector).getAllServices()(*[HeaderCarrier])
+      verify(mockConnector).getAllServices()(using *[HeaderCarrier])
     }
 
     "return results with Left when handleEnhancingOasForCatalogue fails" in new SetupWithPublishing {
@@ -259,7 +259,7 @@ class PublishServiceSpec
         Left(OpenApiEnhancementFailedResult(ServiceName("my-service"), "some error"))
       )
 
-      verify(mockConnector).getAllServices()(*[HeaderCarrier])
+      verify(mockConnector).getAllServices()(using *[HeaderCarrier])
 
       verify(mockOasParser, times(2)).handleEnhancingOasForCatalogue(*[OasResult])
     }
@@ -278,7 +278,7 @@ class PublishServiceSpec
         Left(ApiCataloguePublishFailedResult(ServiceName("my-service-2"), "publish to catalogue failed some error"))
       )
 
-      verify(mockConnector).getAllServices()(*[HeaderCarrier])
+      verify(mockConnector).getAllServices()(using *[HeaderCarrier])
 
       verify(mockOasParser, times(2)).handleEnhancingOasForCatalogue(*[OasResult])
       verify(mockCatalogueConnector, times(2)).publishApi(*[String])
@@ -295,7 +295,7 @@ class PublishServiceSpec
       val results = await(objInTest.publishAll())
       results shouldBe List(Right(publishResponse), Right(publishResponse))
 
-      verify(mockConnector).getAllServices()(*[HeaderCarrier])
+      verify(mockConnector).getAllServices()(using *[HeaderCarrier])
 
       verify(mockOasParser, times(2)).handleEnhancingOasForCatalogue(*[OasResult])
       verify(mockCatalogueConnector, times(2)).publishApi(*[String])

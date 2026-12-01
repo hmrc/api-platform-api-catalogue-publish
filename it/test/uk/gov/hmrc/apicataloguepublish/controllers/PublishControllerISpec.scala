@@ -20,16 +20,16 @@ import org.scalatest.BeforeAndAfterEach
 
 import play.api.http.HeaderNames.CONTENT_TYPE
 import play.api.inject.guice.GuiceApplicationBuilder
-import play.api.libs.json.Json
+import play.api.libs.json.{Json, OFormat}
+import play.api.libs.ws.WSBodyReadables.readableAsString
 import play.api.libs.ws.{WSClient, WSResponse}
 import play.api.test.Helpers.{BAD_REQUEST, INTERNAL_SERVER_ERROR, NOT_FOUND, OK}
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ApiDefinition.api
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.{ApiDefinition, Locator, ServiceName}
 import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, IntegrationId, PublishResponse}
 import uk.gov.hmrc.apicataloguepublish.apidefinition.utils.ApiDefinitionUtils
 import uk.gov.hmrc.apicataloguepublish.data.ApiDefinitionData
-import uk.gov.hmrc.apicataloguepublish.support._
+import uk.gov.hmrc.apicataloguepublish.support.*
 
 class PublishControllerISpec
     extends ServerBaseISpec
@@ -71,13 +71,15 @@ class PublishControllerISpec
 
   val validHeaders = List(CONTENT_TYPE -> "application/json")
 
-  def callPostEndpoint(url: String, body: String, headers: List[(String, String)]): WSResponse =
+  def callPostEndpoint(url: String, body: String, headers: List[(String, String)]): WSResponse = {
+    import play.api.libs.ws.writeableOf_String
     wsClient
       .url(url)
-      .withHttpHeaders(headers: _*)
+      .withHttpHeaders(headers*)
       .withFollowRedirects(false)
       .post(body)
       .futureValue
+  }
 
   trait Setup {
 
@@ -98,10 +100,11 @@ class PublishControllerISpec
     "POST /publish/[serviceName]" should {
       "respond with 200 when publish successful" in new Setup {
         val serviceName                         = ServiceName("my-service")
-        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}")
-        val locator                             = Locator.Production(apiDefinition1withwiremock)
-        implicit val fmt                        = Locator.buildLocatorFormatter[ApiDefinition](api)
+        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = ApiDefinition.ServiceBaseUrl(s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}"))
+        val locator: Locator[ApiDefinition]     = Locator.Production(apiDefinition1withwiremock)
+        given OFormat[Locator[ApiDefinition]]   = Locator.buildLocatorFormatter[ApiDefinition](using ApiDefinition.given_OFormat_ApiDefinition)
         val apiDefinitionAsString               = Json.toJson[Locator[ApiDefinition]](locator).toString
+        println(s"xxxxx $apiDefinitionAsString")
         val publishResponse: PublishResponse    = PublishResponse(Some(IntegrationId.random), "somePublisherRef")
         val publishResponseAsJsonString: String = Json.toJson(publishResponse).toString
 
@@ -124,7 +127,7 @@ class PublishControllerISpec
 
       "respond with 500 when getYaml fails" in new Setup {
         val serviceName                = ServiceName("my-service")
-        val apiDefinition1withwiremock = apiDefinition1.copy(serviceBaseUrl = s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}")
+        val apiDefinition1withwiremock = apiDefinition1.copy(serviceBaseUrl = ApiDefinition.ServiceBaseUrl(s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}"))
         val apiDefinitionAsString      = Json.toJson(apiDefinition1withwiremock).toString
 
         primeFetchApiForServiceName(OK, apiDefinitionAsString, serviceName)
@@ -136,7 +139,7 @@ class PublishControllerISpec
 
       "respond with 500 when publish fails" in new Setup {
         val serviceName                         = ServiceName("my-service")
-        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}")
+        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = ApiDefinition.ServiceBaseUrl(s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}"))
         val apiDefinitionAsString               = Json.toJson(apiDefinition1withwiremock).toString
         val publishResponse: PublishResponse    = PublishResponse(Some(IntegrationId.random), "somePublisherRef")
         val publishResponseAsJsonString: String = Json.toJson(publishResponse).toString
@@ -153,7 +156,7 @@ class PublishControllerISpec
 
     "POST /publish-all" should {
       "respond with 200 when get all definitions fails" in new Setup {
-        val apiDefinition1withwiremock = apiDefinition1.copy(serviceBaseUrl = s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}")
+        val apiDefinition1withwiremock = apiDefinition1.copy(serviceBaseUrl = ApiDefinition.ServiceBaseUrl(s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}"))
         val apiDefinitionAsString      = Json.toJson(List(apiDefinition1withwiremock)).toString
 
         primeGetAll(NOT_FOUND, apiDefinitionAsString)
@@ -164,7 +167,7 @@ class PublishControllerISpec
       }
 
       "respond with 200 when publish fails" in new Setup {
-        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}")
+        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = ApiDefinition.ServiceBaseUrl(s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}"))
         val apiDefinitionAsString               = Json.toJson(List(apiDefinition1withwiremock)).toString
         val publishResponse: PublishResponse    = PublishResponse(Some(IntegrationId.random), "somePublisherRef")
         val publishResponseAsJsonString: String = Json.toJson(publishResponse).toString
@@ -179,7 +182,7 @@ class PublishControllerISpec
       }
 
       "respond with 200 when publish is successful" in new Setup {
-        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}")
+        val apiDefinition1withwiremock          = apiDefinition1.copy(serviceBaseUrl = ApiDefinition.ServiceBaseUrl(s"http://$wireMockHost:$wireMockPort/${apiDefinition1.serviceBaseUrl}"))
         val apiDefinitionAsString               = Json.toJson(List(apiDefinition1withwiremock)).toString
         val publishResponse: PublishResponse    = PublishResponse(Some(IntegrationId.random), "somePublisherRef")
         val publishResponseAsJsonString: String = Json.toJson(publishResponse).toString

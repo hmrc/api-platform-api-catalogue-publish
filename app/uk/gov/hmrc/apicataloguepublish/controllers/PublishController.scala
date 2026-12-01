@@ -50,7 +50,7 @@ class PublishController @Inject() (publishService: PublishService, cc: Controlle
     val startTime                         = System.currentTimeMillis()
     logger.info("publishAll endpoint called")
     publishService.publishAll().map {
-      results: List[Either[ApiCataloguePublishResult, PublishResponse]] =>
+      (results: List[Either[ApiCataloguePublishResult, PublishResponse]]) =>
         val countSuccess = results.count(_.isRight)
         val countFailed  = results.count(_.isLeft)
         results.foreach {

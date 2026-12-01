@@ -21,13 +21,13 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.util.control.NonFatal
 
 import play.api.Logging
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models._
+import uk.gov.hmrc.apiplatform.modules.apis.domain.models.*
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.Environment
-import uk.gov.hmrc.apicataloguepublish.apidefinition.connector.ApiDefinitionConnector._
+import uk.gov.hmrc.apicataloguepublish.apidefinition.connector.ApiDefinitionConnector.*
 import uk.gov.hmrc.apicataloguepublish.apidefinition.utils.ApiDefinitionUtils
 import uk.gov.hmrc.apicataloguepublish.apiplatformmicroservice.connector.ApmConnector
 
@@ -43,7 +43,7 @@ class ApiDefinitionConnector @Inject() (
 
   private def definitionToResult(definition: ApiDefinition): ApmConnector.Result = {
     ApmConnector.Result(
-      Environment.PRODUCTION,
+      Environment.Production,
       getAccessTypeOfLatestVersion(definition),
       definition.serviceName,
       getLatestVersion(definition),

@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apicataloguepublish.openapi
 
-import scala.jdk.CollectionConverters._
+import scala.jdk.CollectionConverters.*
 
 import io.swagger.v3.oas.models.examples.Example
 import io.swagger.v3.oas.models.media.{Content, MediaType}

@@ -35,11 +35,11 @@ class ApiDefinitionUtilsSpec extends HmrcSpec with ApiDefinitionData with ApiDef
 
   "getAccessTypeOfLatestVersion" should {
     "return access type of latest version" in {
-      getAccessTypeOfLatestVersion(apiDefinition1) shouldBe ApiAccessType.PUBLIC
+      getAccessTypeOfLatestVersion(apiDefinition1) shouldBe ApiAccessType.Public
     }
 
     "return public when definition has no versions" in {
-      getAccessTypeOfLatestVersion(apiDefinition1.copy(versions = Map.empty)) shouldBe ApiAccessType.PUBLIC
+      getAccessTypeOfLatestVersion(apiDefinition1.copy(versions = Map.empty)) shouldBe ApiAccessType.Public
     }
   }
 }

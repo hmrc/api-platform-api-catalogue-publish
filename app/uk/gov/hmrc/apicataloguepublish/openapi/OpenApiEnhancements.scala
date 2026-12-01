@@ -119,7 +119,7 @@ trait OpenApiEnhancements extends ExtensionKeys with Logging with OpenAPICommon 
       .map(info => {
 
         subLevelExtensions.put(PLATFORM_EXTENSION_KEY, "API_PLATFORM")
-        subLevelExtensions.put(PUBLISHER_REF_EXTENSION_KEY, apiName.value)
+        subLevelExtensions.put(PUBLISHER_REF_EXTENSION_KEY, apiName)
         subLevelExtensions.put(REVIEWED_DATE_EXTENSION_KEY, reviewedDate)
 
         Option(info.getDescription).map(description => {

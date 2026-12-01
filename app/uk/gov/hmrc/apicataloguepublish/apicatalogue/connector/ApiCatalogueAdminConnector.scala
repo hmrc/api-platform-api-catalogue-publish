@@ -27,7 +27,7 @@ import play.api.libs.json.{JsError, JsResult, JsSuccess}
 import play.api.libs.ws.WSClient
 import play.api.mvc.MultipartFormData
 
-import uk.gov.hmrc.apicataloguepublish.apicatalogue.connector.ApiCatalogueAdminConnector._
+import uk.gov.hmrc.apicataloguepublish.apicatalogue.connector.ApiCatalogueAdminConnector.*
 import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, PublishResponse}
 
 @Singleton
@@ -42,7 +42,7 @@ class ApiCatalogueAdminConnector @Inject() (val ws: WSClient, val config: Config
     val headers = Seq("x-platform-type" -> "API_PLATFORM", "AUTHORIZATION" -> authKey, "x-specification-type" -> "OAS_V3", "ContentType" -> "multipart/form-data")
 
     ws.url(s"${config.baseUrl}/integration-catalogue-admin-api/services/apis/publish")
-      .withHttpHeaders(headers: _*)
+      .withHttpHeaders(headers*)
       .put(Source.single(MultipartFormData.DataPart("selectedFile", body)))
       .map(response =>
         response.status match {
