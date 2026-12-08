@@ -21,12 +21,12 @@ import scala.concurrent.Future.successful
 import scala.concurrent.{ExecutionContext, Future}
 
 import cats.data.EitherT
-import cats.implicits._
+import cats.implicits.*
 
 import play.api.Logging
 import uk.gov.hmrc.http.HeaderCarrier
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models._
+import uk.gov.hmrc.apiplatform.modules.apis.domain.models.*
 import uk.gov.hmrc.apicataloguepublish.apicatalogue.connector.ApiCatalogueAdminConnector
 import uk.gov.hmrc.apicataloguepublish.apicatalogue.connector.ApiCatalogueAdminConnector.ApiCatalogueFailedResult
 import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.PublishResponse
@@ -41,8 +41,8 @@ object PublishService {
 
   def apiAccessToDescription(accessType: ApiAccessType): String = {
     accessType match {
-      case ApiAccessType.PUBLIC                              => "This is a public API."
-      case ApiAccessType.INTERNAL | ApiAccessType.CONTROLLED => "This is a private API."
+      case ApiAccessType.Public                              => "This is a public API."
+      case ApiAccessType.Internal | ApiAccessType.Controlled => "This is a private API."
     }
   }
 }
@@ -54,12 +54,12 @@ class PublishService @Inject() (
     catalogueConnector: ApiCatalogueAdminConnector,
     apmConnector: ApmConnector,
     config: PublishService.Config
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends Logging {
 
   val BATCH_AMOUNT = 5
 
-  def publishByServiceName(serviceName: ServiceName)(implicit hc: HeaderCarrier): Future[Either[ApiCataloguePublishResult, PublishResponse]] = {
+  def publishByServiceName(serviceName: ServiceName)(using HeaderCarrier): Future[Either[ApiCataloguePublishResult, PublishResponse]] = {
     if (config.integrationCataloguePublishingEnabled) {
       (for {
         apmResult <- EitherT(apmConnector.fetchApiForServiceName(serviceName).map(mapApmResult(_, serviceName)))
@@ -74,7 +74,7 @@ class PublishService @Inject() (
     val serviceName = result.serviceName
     logger.info(s"publishDefinitionResult START for $serviceName")
     result.status match {
-      case ApiStatus.RETIRED =>
+      case ApiStatus.Retired =>
         EitherT.left(successful(ApiDefinitionInvalidStatusResult(result.serviceName, "definition record was RETIRED for this service")))
       case _                 => for {
           oasValue              <- EitherT(getOasOrFail(result))
@@ -110,7 +110,7 @@ class PublishService @Inject() (
 
   }
 
-  def publishAll()(implicit hc: HeaderCarrier): Future[List[Either[ApiCataloguePublishResult, PublishResponse]]] = {
+  def publishAll()(using HeaderCarrier): Future[List[Either[ApiCataloguePublishResult, PublishResponse]]] = {
     if (config.integrationCataloguePublishingEnabled) {
       apiDefinitionConnector.getAllServices()
         .flatMap {
@@ -128,7 +128,7 @@ class PublishService @Inject() (
   def batchFutures(
       input: Seq[ApmConnector.Result],
       results: List[Either[ApiCataloguePublishResult, PublishResponse]]
-    )(implicit ec: ExecutionContext
+    )(using ExecutionContext
     ): Future[List[Either[ApiCataloguePublishResult, PublishResponse]]] = {
     val startTime = System.currentTimeMillis()
     input.splitAt(BATCH_AMOUNT) match {

@@ -20,7 +20,7 @@ import org.scalatest.BeforeAndAfterEach
 
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.{Json, OFormat}
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.http.HeaderCarrier
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.{ApiDefinition, Locator, ServiceName}
@@ -53,10 +53,10 @@ class ApmConnectorISpec
     givenCleanMetricRegistry()
   }
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   trait Setup {
-    implicit val locatorFormatter: OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
+    given OFormat[Locator[ApiDefinition]] = Locator.buildLocatorFormatter[ApiDefinition]
 
     val objInTest: ApmConnector = app.injector.instanceOf[ApmConnector]
 
@@ -69,7 +69,7 @@ class ApmConnectorISpec
 
     "returns an API definition from production" in new Setup {
 
-      val definitionResult: ApmConnector.Result = buildResult(Environment.PRODUCTION, apiDefinition1)
+      val definitionResult: ApmConnector.Result = buildResult(Environment.Production, apiDefinition1)
       val locator: Locator[ApiDefinition]       = Locator.Production(apiDefinition1)
       val jsonBody: String                      = Json.toJson(locator).toString
       primeFetchApiForServiceName(
@@ -86,7 +86,7 @@ class ApmConnectorISpec
 
     "returns an API definition from sandbox" in new Setup {
 
-      val definitionResult: ApmConnector.Result = buildResult(Environment.SANDBOX, apiDefinition1)
+      val definitionResult: ApmConnector.Result = buildResult(Environment.Sandbox, apiDefinition1)
       val locator: Locator[ApiDefinition]       = Locator.Sandbox(apiDefinition1)
       val jsonBody: String                      = Json.toJson(locator).toString
       primeFetchApiForServiceName(
@@ -103,7 +103,7 @@ class ApmConnectorISpec
 
     "returns an API definition from production over sandbox" in new Setup {
 
-      val definitionResult: ApmConnector.Result = buildResult(Environment.PRODUCTION, apiDefinition1)
+      val definitionResult: ApmConnector.Result = buildResult(Environment.Production, apiDefinition1)
       val locator: Locator[ApiDefinition]       = Locator.Both(sandboxValue = apiDefinition2, productionValue = apiDefinition1)
       val jsonBody: String                      = Json.toJson(locator).toString
       primeFetchApiForServiceName(
@@ -145,14 +145,14 @@ class ApmConnectorISpec
 
   "fetchApiDocumentationResource" should {
 
-    val environment = Environment.PRODUCTION
+    val environment = Environment.Production
     val serviceName = ServiceName("api")
     val version     = ApiVersionNbr("1.0")
     val resource    = "resource.yaml"
 
     val filePath      = "test-yaml-file.yaml"
     val largeFilePath = "test-large-yaml-file.yaml"
-    val path          = s"/api-definitions/environment/$environment/$serviceName/$version/documentation/$resource"
+    val path          = s"/api-definitions/environment/${environment.toString.toUpperCase}/$serviceName/$version/documentation/$resource"
 
     "returns a Right if call to microservice returns OK with a small file" in new Setup {
 

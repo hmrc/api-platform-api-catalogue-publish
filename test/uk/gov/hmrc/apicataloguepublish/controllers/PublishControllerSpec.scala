@@ -25,18 +25,17 @@ import org.scalatest.matchers.should.Matchers
 import play.api.http.Status
 import play.api.libs.json.Json
 import play.api.mvc.Result
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers}
 import uk.gov.hmrc.http.HeaderCarrier
 
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.ServiceName
 import uk.gov.hmrc.apiplatform.modules.common.utils.HmrcSpec
-import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{ApiCatalogueAdminJsonFormatters, IntegrationId, PublishResponse}
+import uk.gov.hmrc.apicataloguepublish.apicatalogue.models.{IntegrationId, PublishResponse}
 import uk.gov.hmrc.apicataloguepublish.data.ApiDefinitionData
 import uk.gov.hmrc.apicataloguepublish.service.{ApiDefinitionNotFoundResult, PublishFailedResult, PublishService}
 
-class PublishControllerSpec extends HmrcSpec with BeforeAndAfterEach with Matchers with ApiDefinitionData
-    with ApiCatalogueAdminJsonFormatters {
+class PublishControllerSpec extends HmrcSpec with BeforeAndAfterEach with Matchers with ApiDefinitionData {
 
   private val fakeRequest        = FakeRequest("POST", "/")
   private val mockPublishService = mock[PublishService]
@@ -53,41 +52,41 @@ class PublishControllerSpec extends HmrcSpec with BeforeAndAfterEach with Matche
       "return 200 and an api definition" in {
 
         val publishResult          = PublishResponse(Some(IntegrationId.random), "someRef")
-        when(mockPublishService.publishByServiceName(*[ServiceName])(*[HeaderCarrier]))
+        when(mockPublishService.publishByServiceName(*[ServiceName])(using *[HeaderCarrier]))
           .thenReturn(Future.successful(Right(publishResult)))
         val result: Future[Result] = controller.publish(serviceName)(fakeRequest)
         status(result) shouldBe Status.OK
         contentAsString(result) shouldBe Json.toJson(publishResult).toString()
-        verify(mockPublishService).publishByServiceName(eqTo(serviceName))(*[HeaderCarrier])
+        verify(mockPublishService).publishByServiceName(eqTo(serviceName))(using *[HeaderCarrier])
       }
 
       "return 200 and NO api definition" in {
-        when(mockPublishService.publishByServiceName(*[ServiceName])(*[HeaderCarrier])).thenReturn(Future.successful(Left(PublishFailedResult(ServiceName(""), ""))))
+        when(mockPublishService.publishByServiceName(*[ServiceName])(using *[HeaderCarrier])).thenReturn(Future.successful(Left(PublishFailedResult(ServiceName(""), ""))))
 
         val result: Future[Result] = controller.publish(serviceName)(fakeRequest)
 
         status(result) shouldBe Status.INTERNAL_SERVER_ERROR
-        verify(mockPublishService).publishByServiceName(eqTo(serviceName))(*[HeaderCarrier])
+        verify(mockPublishService).publishByServiceName(eqTo(serviceName))(using *[HeaderCarrier])
       }
 
       "return 404 and NO api definition" in {
-        when(mockPublishService.publishByServiceName(*[ServiceName])(*[HeaderCarrier])).thenReturn(Future.successful(Left(ApiDefinitionNotFoundResult(ServiceName(""), ""))))
+        when(mockPublishService.publishByServiceName(*[ServiceName])(using *[HeaderCarrier])).thenReturn(Future.successful(Left(ApiDefinitionNotFoundResult(ServiceName(""), ""))))
 
         val result: Future[Result] = controller.publish(serviceName)(fakeRequest)
 
         status(result) shouldBe Status.NOT_FOUND
-        verify(mockPublishService).publishByServiceName(eqTo(serviceName))(*[HeaderCarrier])
+        verify(mockPublishService).publishByServiceName(eqTo(serviceName))(using *[HeaderCarrier])
       }
     }
 
     "POST /publish-all" should {
       "returns OK with PublishAllResponse" in {
-        when(mockPublishService.publishAll()(*[HeaderCarrier])).thenReturn(Future.successful(List(Left(ApiDefinitionNotFoundResult(apiDefinition1.serviceName, "Api not found")))))
+        when(mockPublishService.publishAll()(using *[HeaderCarrier])).thenReturn(Future.successful(List(Left(ApiDefinitionNotFoundResult(apiDefinition1.serviceName, "Api not found")))))
         val result = controller.publishAll()(fakeRequest)
         status(result) shouldBe Status.OK
         contentAsString(result) shouldBe """{"message":"Publish all called and is working in the background, check application logs for progress"}"""
 
-        verify(mockPublishService).publishAll()(*[HeaderCarrier])
+        verify(mockPublishService).publishAll()(using *[HeaderCarrier])
       }
     }
   }

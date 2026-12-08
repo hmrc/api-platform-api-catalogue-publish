@@ -16,10 +16,10 @@
 
 package uk.gov.hmrc.apicataloguepublish.support
 
-import java.io._
+import java.io.*
 import scala.language.postfixOps
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 
 trait ApiProducerTeamStub {
 
@@ -31,7 +31,7 @@ trait ApiProducerTeamStub {
         aResponse()
           .withStatus(status)
           .withHeader("Content-Type", "application/octet-stream")
-          withBody (bArray)
+          .withBody(bArray)
       ))
   }
 
@@ -41,7 +41,7 @@ trait ApiProducerTeamStub {
       .willReturn(
         aResponse()
           .withStatus(404)
-          withBody ("")
+          .withBody("")
       ))
   }
 

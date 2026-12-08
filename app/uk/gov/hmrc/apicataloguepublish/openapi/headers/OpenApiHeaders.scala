@@ -17,7 +17,7 @@
 package uk.gov.hmrc.apicataloguepublish.openapi.headers
 
 import java.util
-import scala.jdk.CollectionConverters._
+import scala.jdk.CollectionConverters.*
 
 import io.swagger.v3.oas.models.PathItem.HttpMethod
 import io.swagger.v3.oas.models.media.Schema

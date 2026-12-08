@@ -21,13 +21,13 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.util.control.NonFatal
 
 import play.api.Logging
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models._
+import uk.gov.hmrc.apiplatform.modules.apis.domain.models.*
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.Environment
-import uk.gov.hmrc.apicataloguepublish.apidefinition.connector.ApiDefinitionConnector._
+import uk.gov.hmrc.apicataloguepublish.apidefinition.connector.ApiDefinitionConnector.*
 import uk.gov.hmrc.apicataloguepublish.apidefinition.utils.ApiDefinitionUtils
 import uk.gov.hmrc.apicataloguepublish.apiplatformmicroservice.connector.ApmConnector
 
@@ -35,7 +35,7 @@ import uk.gov.hmrc.apicataloguepublish.apiplatformmicroservice.connector.ApmConn
 class ApiDefinitionConnector @Inject() (
     val http: HttpClientV2,
     val config: Config
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends Logging
     with ApiDefinitionUtils {
 
@@ -43,7 +43,7 @@ class ApiDefinitionConnector @Inject() (
 
   private def definitionToResult(definition: ApiDefinition): ApmConnector.Result = {
     ApmConnector.Result(
-      Environment.PRODUCTION,
+      Environment.Production,
       getAccessTypeOfLatestVersion(definition),
       definition.serviceName,
       getLatestVersion(definition),
@@ -51,7 +51,7 @@ class ApiDefinitionConnector @Inject() (
     )
   }
 
-  def getAllServices()(implicit hc: HeaderCarrier): Future[Either[ApmConnector.GeneralFailedResult, List[ApmConnector.Result]]] = {
+  def getAllServices()(using HeaderCarrier): Future[Either[ApmConnector.GeneralFailedResult, List[ApmConnector.Result]]] = {
     http.get(url"$fetchAllUrl?type=all")
       .execute[Seq[ApiDefinition]]
       .map(definitions =>

@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apicataloguepublish.support
 
-import scala.concurrent.duration._
+import scala.concurrent.duration.*
 import scala.concurrent.{Await, Future}
 import scala.language.postfixOps
 
